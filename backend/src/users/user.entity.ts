@@ -1,16 +1,30 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity()
+@Entity('users')
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ unique: true })
-  email: string;
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
 
   @Column()
-  password: string;
+  full_name!: string;
 
-  @Column({ default: 'user' })
-  role: string;
+  @Column()
+  email!: string;
+
+  @Column({ default: '123456' })
+  password!: string;
+
+  // --- NOVOS CAMPOS PARA O OPEN FINANCE ---
+
+  @Column({ nullable: true })
+  category!: string;
+
+  @Column({ nullable: true })
+  platform_origin!: string;
+
+  @Column({ type: 'int', default: 300 })
+  credit_score!: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  current_limit!: number;
 }

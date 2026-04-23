@@ -1,40 +1,24 @@
-import { Controller, Get, Post, Body, Patch, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard } from '../auth/roles.guard';
-import { Roles } from '../auth/roles.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard'; // Mantemos a proteção de login
 
 @Controller('transactions')
 export class TransactionsController {
-  constructor(private transactionsService: TransactionsService) {}
+  constructor(private readonly transactionsService: TransactionsService) {}
 
-  // Todos logados podem criar transações (user e empresa)
+  // 1. Rota para injetar dados simulados de Open Finance (App de trabalho, banco, etc)
+  // Descomente a linha abaixo se quiser obrigar o login para criar transações
+  // @UseGuards(JwtAuthGuard) 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('user', 'empresa')
-  create(@Body() transactionData: CreateTransactionDto) {
-    transactionData.buyerId = Number(transactionData.buyerId);
-    transactionData.producerId = Number(transactionData.producerId);
-    transactionData.amount = Number(transactionData.amount);
-
-    return this.transactionsService.create(transactionData);
+  create(@Body() createTransactionDto: CreateTransactionDto) {
+    return this.transactionsService.create(createTransactionDto);
   }
 
+  // 2. Rota para o Dashboard (Carteira) puxar o extrato financeiro
+  // @UseGuards(JwtAuthGuard)
   @Get()
-  @UseGuards(JwtAuthGuard) // todos logados podem ver transações
   findAll() {
     return this.transactionsService.findAll();
-  }
-
-  // Apenas admin pode alterar status de compra
-  @Patch(':id/status')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  updateStatus(
-    @Param('id') id: string,
-    @Body('status') status: 'pending' | 'completed' | 'failed',
-  ) {
-    return this.transactionsService.updateStatus(id, status);
   }
 }

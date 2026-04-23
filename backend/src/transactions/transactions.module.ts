@@ -2,12 +2,12 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TransactionsService } from './transactions.service';
 import { TransactionsController } from './transactions.controller';
-import { Transaction } from './transaction.entity';
-import { User } from '../users/user.entity'; // import do User
+import { FinancialRecord } from './transaction.entity'; // <-- Nome atualizado!
+import { User } from '../users/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Transaction, User]), // <<< aqui adicionamos User
+    TypeOrmModule.forFeature([FinancialRecord, User]), // <-- Atualizado aqui também!
   ],
   providers: [TransactionsService],
   controllers: [TransactionsController],
